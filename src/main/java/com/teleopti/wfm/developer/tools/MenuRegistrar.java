@@ -47,13 +47,18 @@ public class MenuRegistrar implements ActionConfigurationCustomizer {
         if (actionManager.getAction(FLOWBAR_ID) == null) {
             RepoToolbarGroup flowBar = new RepoToolbarGroup();
             actionManager.registerAction(FLOWBAR_ID, flowBar);
-            // Adds FlowBar to "Navigation bar" and "Toolbar classic" (Main Toolbar).
-            // The brand-new Rider main toolbar still can't be targeted directly, see:
-            // https://youtrack.jetbrains.com/issue/RIDER-70047
-            DefaultActionGroup toolbarRunGroup = (DefaultActionGroup) actionManager.getAction("ToolbarRunGroup");
-            if (toolbarRunGroup != null) {
-                toolbarRunGroup.add(flowBar, Constraints.FIRST, actionManager);
-            }
+            // Classic UI: "Navigation bar" and "Toolbar classic" (Main Toolbar).
+            addTo(actionManager, "ToolbarRunGroup", flowBar, Constraints.FIRST);
+            // New UI main toolbar, right side: just before Rider's Build button (which is just before the
+            // Run widget). RIDER-70047 used to prevent this; Rider 2026.3's own plugins (Unity, Docker) add
+            // to MainToolbarLeft/Center/Right. In other IDEs there's no BuildSolutionBar, so it goes last.
+            addTo(actionManager, "MainToolbarRight", flowBar, new Constraints(Anchor.BEFORE, "BuildSolutionBar"));
+        }
+    }
+
+    private static void addTo(ActionManager actionManager, String groupId, RepoToolbarGroup action, Constraints constraints) {
+        if (actionManager.getAction(groupId) instanceof DefaultActionGroup group) {
+            group.add(action, constraints, actionManager);
         }
     }
 }
