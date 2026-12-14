@@ -4,7 +4,9 @@ import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.JsonLocation;
 import com.fasterxml.jackson.core.json.JsonReadFeature;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
@@ -13,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -29,9 +32,12 @@ public final class ConfigParser {
             .enable(JsonReadFeature.ALLOW_UNQUOTED_FIELD_NAMES)
             .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
             .enable(JsonReadFeature.ALLOW_TRAILING_COMMA)
+            .enable(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS)
             .build();
 
-    private static final YAMLMapper YAML = YAMLMapper.builder().build();
+    private static final YAMLMapper YAML = YAMLMapper.builder()
+            .enable(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS)
+            .build();
 
     private ConfigParser() {
     }
@@ -62,6 +68,15 @@ public final class ConfigParser {
                     .map(Object::toString).filter(id -> !id.startsWith("$")).sorted().collect(Collectors.joining(", "));
             throw new ConfigException(file.getFileName() + location(e) + ": unknown setting '" + e.getPropertyName()
                     + "'" + (known.isEmpty() ? "" : ". Known settings here: " + known), e);
+        } catch (InvalidFormatException e) {
+            if (e.getTargetType() != null && e.getTargetType().isEnum()) {
+                String setting = e.getPath().isEmpty() ? "?" : e.getPath().getLast().getFieldName();
+                String valid = Arrays.stream(e.getTargetType().getEnumConstants())
+                        .map(c -> c.toString().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", "));
+                throw new ConfigException(file.getFileName() + location(e) + ": '" + e.getValue()
+                        + "' is not a valid " + setting + ". Use one of: " + valid, e);
+            }
+            throw new ConfigException(file.getFileName() + location(e) + ": " + e.getOriginalMessage(), e);
         } catch (JacksonException e) {
             throw new ConfigException(file.getFileName() + location(e) + ": " + e.getOriginalMessage(), e);
         } catch (IOException e) {
@@ -81,12 +96,12 @@ public final class ConfigParser {
     static RepoConfig fromConfigFile(Path file, ConfigFile config) throws ConfigException {
         String title = config.title == null || config.title.isBlank() ? DEFAULT_TITLE : config.title;
         return new RepoConfig(file, root(file), title,
-                fromConfigFile(file, "menu", config.menu),
-                fromConfigFile(file, "toolbar", config.toolbar));
+                fromConfigFile(file, "menu", config.menu, config),
+                fromConfigFile(file, "toolbar", config.toolbar, config));
     }
 
-    private static List<ActionDef> fromConfigFile(Path file, String section, List<ConfigFile.Action> actions)
-            throws ConfigException {
+    private static List<ActionDef> fromConfigFile(Path file, String section, List<ConfigFile.Action> actions,
+                                                  ConfigFile defaults) throws ConfigException {
         List<ActionDef> result = new ArrayList<>();
         if (actions == null) {
             return result;
@@ -116,7 +131,10 @@ public final class ConfigParser {
             }
 
             String id = a.id == null || a.id.isBlank() ? slug(a.text) : a.id;
-            result.add(new ActionDef(id, a.text, a.description, a.icon, a.directory, run, script));
+            Shell shell = a.shell != null ? a.shell : defaults.shell;
+            RunIn runIn = a.runIn != null ? a.runIn : defaults.runIn != null ? defaults.runIn : RunIn.WINDOW;
+            boolean keepOpen = a.keepOpen != null ? a.keepOpen : defaults.keepOpen == null || defaults.keepOpen;
+            result.add(new ActionDef(id, a.text, a.description, a.icon, a.directory, run, script, shell, runIn, keepOpen));
         }
         return result;
     }
@@ -157,7 +175,11 @@ public final class ConfigParser {
             String id = firstNonBlank(a.id, slug(text));
             String script = a.script == null ? null : String.join("\n", a.script);
             List<String> run = script != null ? null : a.run == null ? List.of() : List.copyOf(a.run);
-            result.add(new ActionDef(id, text, a.description, a.icon, a.directory, run, script));
+            // As before: a cmd window that stays open after scripts (start x.bat runs "cmd /k"), while a
+            // started program's window closes when it exits.
+            boolean keepOpen = script != null || run.isEmpty();
+            result.add(new ActionDef(id, text, a.description, a.icon, a.directory, run, script,
+                    Shell.CMD, RunIn.WINDOW, keepOpen));
         }
         return result;
     }

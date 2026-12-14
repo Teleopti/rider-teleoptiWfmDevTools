@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,6 +60,51 @@ class ConfigFormatTest {
         assertEquals(List.of("dotnet", "build", "My Solution.sln"), build.run());
         assertNull(build.script());
         assertEquals("AllIcons.Actions.Compile", build.icon());
+    }
+
+    @Test
+    void shellRunInAndKeepOpenWithDefaultsAtTop() throws Exception {
+        RepoConfig config = parse("c.yaml", """
+                shell: pwsh
+                runIn: IDE
+                menu:
+                  - text: Uses defaults
+                    script: Write-Host hi
+                  - text: Overrides
+                    shell: cmd
+                    runIn: terminal
+                    keepOpen: false
+                    script: dir
+                """);
+        ActionDef defaults = config.menu().get(0);
+        assertEquals(Shell.PWSH, defaults.shell());
+        assertEquals(RunIn.IDE, defaults.runIn());
+        assertTrue(defaults.keepOpen());
+
+        ActionDef overrides = config.menu().get(1);
+        assertEquals(Shell.CMD, overrides.shell());
+        assertEquals(RunIn.TERMINAL, overrides.runIn());
+        assertFalse(overrides.keepOpen());
+    }
+
+    @Test
+    void withoutSettingsRunsInWindowWithOsDefaultShell() throws Exception {
+        ActionDef action = parse("c.yaml", "menu: [ { text: A, script: dir } ]").menu().get(0);
+        assertEquals(RunIn.WINDOW, action.runIn());
+        assertNull(action.shell());
+        assertTrue(action.keepOpen());
+    }
+
+    @Test
+    void invalidValueListsValidOnes() throws IOException {
+        ConfigException e = error("c.yaml", """
+                menu:
+                  - text: A
+                    runIn: tab
+                """);
+        assertTrue(e.getMessage().startsWith("c.yaml (line 3,"), e.getMessage());
+        assertTrue(e.getMessage().endsWith("'tab' is not a valid runIn. Use one of: window, terminal, ide, background"),
+                e.getMessage());
     }
 
     @Test

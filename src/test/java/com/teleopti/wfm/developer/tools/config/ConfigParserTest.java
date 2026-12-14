@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -63,10 +64,22 @@ class ConfigParserTest {
         assertEquals("SuperFlow-Menu.png", superFlow.icon());
         assertEquals("@ECHO OFF\n\"Tools\\bin\\tool.exe\" flow\nEXIT", superFlow.script());
         assertNull(superFlow.run());
+        // Same as before: cmd in a new window that stays open (unless the script EXITs)
+        assertEquals(Shell.CMD, superFlow.shell());
+        assertEquals(RunIn.WINDOW, superFlow.runIn());
+        assertTrue(superFlow.keepOpen());
 
         ActionDef console = config.menu().get(1);
         assertTrue(console.opensConsole());
         assertEquals("", console.directory());
+    }
+
+    @Test
+    void legacyProgramWindowClosesWhenItExits() throws Exception {
+        RepoConfig config = ConfigParser.parse(write("c.json", """
+                { "TeleoptiMenu": [ { "Id": "b", "Text": "B", "Run": ["tools\\\\build.cmd"] } ] }
+                """));
+        assertFalse(config.menu().get(0).keepOpen());
     }
 
     @Test

@@ -31,6 +31,11 @@ public class ConfigFile {
     public List<Action> menu;
     public List<Action> toolbar;
 
+    /** Defaults for all actions. */
+    public Shell shell;
+    public RunIn runIn;
+    public Boolean keepOpen;
+
     public static class Action {
         public String id;
         public String text;
@@ -41,5 +46,8 @@ public class ConfigFile {
         public JsonNode run;
         /** A string (multi-line in YAML with |) or a list of lines. */
         public JsonNode script;
+        public Shell shell;
+        public RunIn runIn;
+        public Boolean keepOpen;
     }
 }
