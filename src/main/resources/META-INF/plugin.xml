@@ -5,7 +5,10 @@
     <vendor email="fubu@teleopti.com" url="http://www.teleopti.com">Teleopti</vendor>
 
     <description><![CDATA[
-    Holy stuff and cats batman!<br>
+    A menu and toolbar buttons defined by the repository you work in: one click runs a script or program
+    from a config file in the repo root, in a console window, Windows Terminal, the IDE's Run window or
+    in the background.<br>
+    Holy stuff and cats batman!
     ]]></description>
 
     <change-notes><![CDATA[
@@ -17,6 +20,8 @@
     <depends>com.intellij.modules.lang</depends>
     -->
     <depends>com.intellij.modules.lang</depends>
+    <!-- Completion and validation while editing the config file. -->
+    <depends optional="true" config-file="with-json.xml">com.intellij.modules.json</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- Registers the menu/toolbar early (during action-system init), before Rider builds

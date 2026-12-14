@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Teleopti Wfm Developer Tools config",
+  "description": "Menu and toolbar buttons for this repo, shown by the Teleopti Wfm Developer Tools plugin.",
+  "oneOf": [
+    { "$ref": "#/definitions/config" },
+    { "$ref": "#/definitions/legacyConfig" }
+  ],
+  "definitions": {
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "title": {
+          "type": "string",
+          "description": "Name of the plugin's main menu. Default: Teleopti"
+        },
+        "menu": {
+          "type": "array",
+          "description": "Items in the plugin's main menu.",
+          "items": { "$ref": "#/definitions/action" }
+        },
+        "toolbar": {
+          "type": "array",
+          "description": "Buttons in the main toolbar (before Build in the New UI; classic toolbar and navigation bar in the classic UI).",
+          "items": { "$ref": "#/definitions/action" }
+        },
+        "shell": { "$ref": "#/definitions/shell" },
+        "runIn": { "$ref": "#/definitions/runIn" },
+        "keepOpen": { "$ref": "#/definitions/keepOpen" }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "description": "Text in the menu, or tooltip of the toolbar button." },
+        "id": {
+          "type": "string",
+          "description": "Action id, e.g. for a keyboard shortcut (Settings | Keymap). Default: made from the text."
+        },
+        "description": { "type": "string", "description": "Shown in the status bar and tooltip. Default: the command." },
+        "icon": {
+          "type": "string",
+          "description": "A built-in IDE icon like AllIcons.Actions.Execute (see https://intellij-icons.jetbrains.design), or an svg/png file in the plugin folder in the repo or relative to the repo root."
+        },
+        "directory": { "type": "string", "description": "Working directory, relative to the repo root. Default: the repo root." },
+        "run": {
+          "description": "A program: [command, arg1, arg2, ...]. As text, a one-line script. Without run and script, a console opens.",
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": ["string", "number", "boolean"] } }
+          ]
+        },
+        "script": {
+          "description": "Script for the shell; use | in YAML for several lines. Without run and script, a console opens.",
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
+        "shell": { "$ref": "#/definitions/shell" },
+        "runIn": { "$ref": "#/definitions/runIn" },
+        "keepOpen": { "$ref": "#/definitions/keepOpen" }
+      }
+    },
+    "shell": {
+      "description": "Shell for scripts and consoles. Default: cmd on Windows, bash elsewhere.",
+      "enum": ["cmd", "powershell", "pwsh", "bash"]
+    },
+    "runIn": {
+      "description": "window: separate console window (default). terminal: Windows Terminal. ide: Run tool window with Stop/Rerun. background: notification when done.",
+      "enum": ["window", "terminal", "ide", "background"]
+    },
+    "keepOpen": {
+      "type": "boolean",
+      "description": "Keep the console window/terminal open after the command finished. Default: true."
+    },
+    "legacyConfig": {
+      "type": "object",
+      "description": "The original format. Still works; the lowercase format (menu/toolbar) is preferred.",
+      "anyOf": [
+        { "required": ["TeleoptiMenu"] },
+        { "required": ["NavigationToolBar"] }
+      ],
+      "properties": {
+        "TeleoptiMenu": { "type": "array", "items": { "$ref": "#/definitions/legacyAction" } },
+        "NavigationToolBar": { "type": "array", "items": { "$ref": "#/definitions/legacyAction" } }
+      }
+    },
+    "legacyAction": {
+      "type": "object",
+      "properties": {
+        "Id": { "type": "string" },
+        "Icon": { "type": "string" },
+        "Text": { "type": "string" },
+        "Description": { "type": "string" },
+        "Directory": { "type": "string" },
+        "Run": { "type": "array", "items": { "type": "string" } },
+        "Script": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

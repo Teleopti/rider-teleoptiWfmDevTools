@@ -1,3 +1,5 @@
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
+
 plugins {
     id("java")
     id("org.jetbrains.intellij.platform") version "2.20.0"
@@ -42,6 +44,8 @@ dependencies {
             // result as Rider, at a fraction of the download/disk size (Rider SDK ~17 GB unpacked).
             intellijIdea(providers.gradleProperty("platformVersion"))
         }
+        // Optional dependency: JSON Schema for the config file (see with-json.xml).
+        bundledPlugin("com.intellij.modules.json")
     }
 }
 
@@ -53,6 +57,24 @@ intellijPlatform {
     // Not needed (no settings UI) and it would launch a headless IDE during the build.
     buildSearchableOptions = false
     instrumentCode = false
+
+    // ./gradlew verifyPlugin: JetBrains' Plugin Verifier against the local Rider (or the latest release on CI).
+    // Internal API use is reported but accepted: MenuRegistrar (the only way the menu shows in Rider's New UI)
+    // and the trust check (the public variant would also block projects whose trust was never decided).
+    pluginVerification {
+        failureLevel = listOf(
+            VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS,
+            VerifyPluginTask.FailureLevel.INVALID_PLUGIN,
+            VerifyPluginTask.FailureLevel.MISSING_DEPENDENCIES,
+        )
+        ides {
+            if (riderPath != null) {
+                local(riderPath)
+            } else {
+                recommended()
+            }
+        }
+    }
 
     pluginConfiguration {
         version = project.version.toString()

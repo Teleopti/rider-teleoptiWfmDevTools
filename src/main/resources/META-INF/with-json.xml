@@ -1,0 +1,6 @@
+<!-- Loaded only when the IDE has JSON support (see <depends optional="true"> in plugin.xml). -->
+<idea-plugin>
+    <extensions defaultExtensionNs="JavaScript">
+        <JsonSchema.ProviderFactory implementation="com.teleopti.wfm.developer.tools.schema.ConfigSchemaProviderFactory"/>
+    </extensions>
+</idea-plugin>
