@@ -1,6 +1,11 @@
-.git*
-.idea/encodings.xml
-.idea/workspace.xml
+.idea/
 out
-#.jar
 /*.zip
+
+# Gradle / IntelliJ Platform Gradle Plugin
+.gradle/
+.intellijPlatform/
+build/
+
+# Repo-local Claude Code config (contains login credentials)
+.claude-session/

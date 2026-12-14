@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Custom plugin repository for Rider / IntelliJ-based IDEs.
+  Add this URL under Settings | Plugins | (gear) | Manage Plugin Repositories:
+    https://raw.githubusercontent.com/Teleopti/rider-teleoptiWfmDevTools/master/updatePlugins.xml
+  The IDE offers the newest entry whose since-build matches the running IDE.
+
+  New entries are added automatically by .github/workflows/build.yml (newest first).
+  since-build values reflect the SDK each release was actually compiled against.
+-->
+<plugins>
+  <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.8.0/teleoptiWfmDevTools.zip" version="0.8.0">
+    <idea-version since-build="263"/>
+    <name>Teleopti Wfm Developer Tools</name>
+  </plugin>
+  <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.7.7/teleoptiWfmDevTools.zip" version="0.7.7">
+    <idea-version since-build="262"/>
+    <name>Teleopti Wfm Developer Tools</name>
+  </plugin>
+  <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.6.0/teleoptiWfmDevTools.zip" version="0.6.0">
+    <idea-version since-build="242"/>
+    <name>Teleopti Wfm Developer Tools</name>
+  </plugin>
+  <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.5.3/teleoptiWfmDevTools.zip" version="0.5.3">
+    <idea-version since-build="213"/>
+    <name>Teleopti Wfm Developer Tools</name>
+  </plugin>
+  <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.5.2/teleoptiWfmDevTools.zip" version="0.5.2">
+    <idea-version since-build="213"/>
+    <name>Teleopti Wfm Developer Tools</name>
+  </plugin>
+  <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.5.1/teleoptiWfmDevTools.zip" version="0.5.1">
+    <idea-version since-build="213"/>
+    <name>Teleopti Wfm Developer Tools</name>
+  </plugin>
+  <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.5.0/teleoptiWfmDevTools.zip" version="0.5.0">
+    <idea-version since-build="183"/>
+    <name>Teleopti Wfm Developer Tools</name>
+  </plugin>
+</plugins>

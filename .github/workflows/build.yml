@@ -1,0 +1,100 @@
+name: Build & release
+
+# Every push to master builds the plugin, bumps the patch version, tags it,
+# publishes a GitHub release with the zip and adds it to updatePlugins.xml.
+# Pull requests only build. Run manually (Actions tab) to bump minor or major instead.
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - '**.md'
+      - 'updatePlugins.xml'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which version part to bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+
+# Never run two releases at once (they would compute the same next version).
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags are needed to compute the next version
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25 # the JDK IntelliJ Platform 2026.3 runs on; the plugin's toolchain requires it
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compute next version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump || 'patch' }}
+        run: |
+          latest=$(git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          IFS=. read -r major minor patch <<< "${latest:-0.0.0}"
+          case "$BUMP" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            *)     patch=$((patch + 1)) ;;
+          esac
+          bumped="$major.$minor.$patch"
+          # pluginVersion in gradle.properties is a floor: raise it to jump versions.
+          floor=$(grep '^pluginVersion=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          version=$(printf '%s\n%s\n' "$bumped" "$floor" | sort -V | tail -n 1)
+          echo "Latest tag: ${latest:-none}, bumped: $bumped, floor: $floor -> $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "since_build=$(grep '^pluginSinceBuild=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Build plugin
+        run: ./gradlew buildPlugin -PpluginVersion=${{ steps.version.outputs.version }} --console=plain
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: teleoptiWfmDevTools-${{ steps.version.outputs.version }}
+          path: build/distributions/*.zip
+
+      - name: Create GitHub release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # Same asset name as the manual releases, so .../releases/latest/download/teleoptiWfmDevTools.zip keeps working.
+          cp "build/distributions/teleoptiWfmDevTools-$VERSION.zip" teleoptiWfmDevTools.zip
+          gh release create "$VERSION" teleoptiWfmDevTools.zip \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --generate-notes
+
+      - name: Add release to updatePlugins.xml
+        if: github.event_name != 'pull_request'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SINCE_BUILD: ${{ steps.version.outputs.since_build }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin master
+          git checkout -B master origin/master
+          bash .github/scripts/add-update-entry.sh "$VERSION" "$SINCE_BUILD" "$GITHUB_REPOSITORY"
+          git add updatePlugins.xml
+          git commit -m "Add $VERSION to updatePlugins.xml [skip ci]"
+          git push origin master

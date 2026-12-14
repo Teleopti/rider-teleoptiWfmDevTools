@@ -1,0 +1,62 @@
+plugins {
+    id("java")
+    id("org.jetbrains.intellij.platform") version "2.20.0"
+}
+
+group = "com.teleopti.wfm.developer.tools"
+version = providers.gradleProperty("pluginVersion").get()
+
+// Keep the original (pre-Gradle) source layout.
+sourceSets {
+    main {
+        java.setSrcDirs(listOf("src"))
+        resources.setSrcDirs(listOf("resources"))
+    }
+}
+
+// Bytecode for Java 21 (the IDE's minimum runtime); any JDK >= 21 can run the build.
+tasks.withType<JavaCompile>().configureEach {
+    options.release = 21
+}
+
+repositories {
+    mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
+}
+
+// Locally installed Rider (default JetBrains install location), or riderPath=... in ~/.gradle/gradle.properties.
+// When present, the plugin is compiled against it and `runIde` launches it with the plugin loaded.
+// On CI there is none, so IntelliJ IDEA is downloaded instead.
+val riderPath: String? = (providers.gradleProperty("riderPath").orNull
+    ?: providers.environmentVariable("LOCALAPPDATA").orNull?.let { "$it/Programs/Rider" })
+    ?.takeIf { file(it).isDirectory }
+
+dependencies {
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.22.4")
+
+    intellijPlatform {
+        if (riderPath != null) {
+            local(riderPath)
+        } else {
+            // Only IntelliJ platform APIs are used, so compiling against IntelliJ IDEA gives the same
+            // result as Rider, at a fraction of the download/disk size (Rider SDK ~17 GB unpacked).
+            intellijIdea(providers.gradleProperty("platformVersion"))
+        }
+    }
+}
+
+intellijPlatform {
+    // Not needed (no settings UI) and it would launch a headless IDE during the build.
+    buildSearchableOptions = false
+    instrumentCode = false
+
+    pluginConfiguration {
+        version = project.version.toString()
+        ideaVersion {
+            sinceBuild = providers.gradleProperty("pluginSinceBuild")
+            untilBuild = provider { null }
+        }
+    }
+}

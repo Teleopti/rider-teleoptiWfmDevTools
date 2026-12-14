@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.teleopti.wfm.developer.tools</id>
     <name>Teleopti Wfm Developer Tools</name>
-    <version>0.8.0</version>
+    <!-- <version> and <idea-version> are injected by Gradle (see build.gradle.kts / gradle.properties). -->
     <vendor email="fubu@teleopti.com" url="http://www.teleopti.com">Teleopti</vendor>
 
     <description><![CDATA[
@@ -10,9 +10,6 @@
 
     <change-notes><![CDATA[
     ]]></change-notes>
-
-    <!-- please see http://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/build_number_ranges.html for description -->
-    <idea-version since-build="222.3345.118"/>
 
     <!-- please see http://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/plugin_compatibility.html
          on how to target different products -->
