@@ -23,6 +23,8 @@
              its merged New UI menu. See MenuRegistrar for why this, and not a lifecycle
              listener or declarative <actions>, is what works in the real Rider. -->
         <actionConfigurationCustomizer implementation="com.teleopti.wfm.developer.tools.MenuRegistrar"/>
+
+        <notificationGroup id="Teleopti Wfm Developer Tools" displayType="BALLOON"/>
     </extensions>
 
 </idea-plugin>

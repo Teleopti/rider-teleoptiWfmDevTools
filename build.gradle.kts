@@ -6,17 +6,10 @@ plugins {
 group = "com.teleopti.wfm.developer.tools"
 version = providers.gradleProperty("pluginVersion").get()
 
-// Keep the original (pre-Gradle) source layout.
-sourceSets {
-    main {
-        java.setSrcDirs(listOf("src"))
-        resources.setSrcDirs(listOf("resources"))
-    }
-}
-
 // Bytecode for Java 21 (the IDE's minimum runtime); any JDK >= 21 can run the build.
 tasks.withType<JavaCompile>().configureEach {
     options.release = 21
+    options.compilerArgs.addAll(listOf("-Xlint:deprecation", "-Xlint:removal"))
 }
 
 repositories {
@@ -36,6 +29,10 @@ val riderPath: String? = (providers.gradleProperty("riderPath").orNull
 dependencies {
     implementation("com.fasterxml.jackson.core:jackson-databind:2.22.4")
 
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
     intellijPlatform {
         if (riderPath != null) {
             local(riderPath)
@@ -45,6 +42,10 @@ dependencies {
             intellijIdea(providers.gradleProperty("platformVersion"))
         }
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 intellijPlatform {

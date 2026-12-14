@@ -5,8 +5,8 @@ import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.Anchor;
 import com.intellij.openapi.actionSystem.Constraints;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
-import com.teleopti.wfm.developer.tools.actions.FlowBar;
-import com.teleopti.wfm.developer.tools.actions.TeleoptiMenu;
+import com.teleopti.wfm.developer.tools.ui.RepoMenuGroup;
+import com.teleopti.wfm.developer.tools.ui.RepoToolbarGroup;
 
 /**
  * Registers the Teleopti menu and toolbar programmatically, during action-system init.
@@ -33,7 +33,7 @@ public class MenuRegistrar implements ActionConfigurationCustomizer {
 
     private static void register(ActionManager actionManager) {
         if (actionManager.getAction(MENU_ID) == null) {
-            TeleoptiMenu teleoptiMenu = new TeleoptiMenu();
+            RepoMenuGroup teleoptiMenu = new RepoMenuGroup();
             actionManager.registerAction(MENU_ID, teleoptiMenu);
             DefaultActionGroup mainMenu = (DefaultActionGroup) actionManager.getAction("MainMenu");
             if (mainMenu != null) {
@@ -45,7 +45,7 @@ public class MenuRegistrar implements ActionConfigurationCustomizer {
         }
 
         if (actionManager.getAction(FLOWBAR_ID) == null) {
-            FlowBar flowBar = new FlowBar();
+            RepoToolbarGroup flowBar = new RepoToolbarGroup();
             actionManager.registerAction(FLOWBAR_ID, flowBar);
             // Adds FlowBar to "Navigation bar" and "Toolbar classic" (Main Toolbar).
             // The brand-new Rider main toolbar still can't be targeted directly, see:

@@ -62,8 +62,8 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "since_build=$(grep '^pluginSinceBuild=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
 
-      - name: Build plugin
-        run: ./gradlew buildPlugin -PpluginVersion=${{ steps.version.outputs.version }} --console=plain
+      - name: Test and build plugin
+        run: ./gradlew test buildPlugin -PpluginVersion=${{ steps.version.outputs.version }} --console=plain
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
