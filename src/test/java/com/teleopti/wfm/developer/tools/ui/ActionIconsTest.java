@@ -12,6 +12,8 @@ class ActionIconsTest {
         assertNotNull(ActionIcons.builtIn("AllIcons.Actions.Execute"));
         assertNotNull(ActionIcons.builtIn("AllIcons.Actions.Compile"));
         assertNotNull(ActionIcons.builtIn("AllIcons.Nodes.Console"));
+        // used in the README
+        assertNotNull(ActionIcons.builtIn("AllIcons.Providers.SqlServer"));
     }
 
     @Test
