@@ -9,6 +9,10 @@
   since-build values reflect the SDK each release was actually compiled against.
 -->
 <plugins>
+  <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.10.1/teleoptiWfmDevTools.zip" version="0.10.1">
+    <idea-version since-build="263"/>
+    <name>Teleopti Wfm Developer Tools</name>
+  </plugin>
   <plugin id="com.teleopti.wfm.developer.tools" url="https://github.com/Teleopti/rider-teleoptiWfmDevTools/releases/download/0.10.0/teleoptiWfmDevTools.zip" version="0.10.0">
     <idea-version since-build="263"/>
     <name>Teleopti Wfm Developer Tools</name>
