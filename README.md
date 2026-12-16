@@ -12,8 +12,12 @@ In Rider: **Settings | Plugins | ⚙ | Manage Plugin Repositories…**, add
 https://raw.githubusercontent.com/Teleopti/rider-teleoptiWfmDevTools/master/updatePlugins.xml
 ```
 
-then search for *Teleopti Wfm Developer Tools* in the **Marketplace** tab. Rider checks this URL for updates
-like it does for the JetBrains Marketplace, and installs the newest version compatible with your Rider.
+then search for *Teleopti Wfm Developer Tools* in the **Marketplace** tab. Rider installs the newest version
+compatible with your Rider.
+
+Rider checks this URL for updates once a day and then shows a notification. The Plugins dialog doesn't check
+it by itself; to look for an update right away, use **Settings | Appearance & Behavior | System Settings |
+Updates | Check Now**.
 
 ## Config
 
@@ -54,8 +58,9 @@ toolbar:
     runIn: background
 ```
 
-In Rider the file gets completion, descriptions and error highlighting while you edit it. Mistakes are shown
-as a notification with the line number, and the menu offers to open the file.
+In Rider the YAML file gets completion (Ctrl+Space), descriptions and error highlighting, unknown settings
+included, while you edit it. Mistakes that get past the editor are shown as a notification with the line
+number, and the menu offers to open the file.
 
 ### Settings per item
 
@@ -77,19 +82,24 @@ as a notification with the line number, and the menu offers to open the file.
 Scripts get the environment variable `REPO_ROOT` (in cmd: `%REPO_ROOT%`, PowerShell: `$env:REPO_ROOT`,
 bash: `$REPO_ROOT`). Script files are written to the system temp folder.
 
+`runIn: window` opens whatever Windows uses for console programs: with Windows Terminal as the default
+terminal (**Windows Terminal | Settings | Startup | Default terminal application**, usually so in Windows
+11) that's a Windows Terminal window, otherwise the classic console window.
+
 ### Icons
 
 - A built-in IDE icon: `AllIcons.Actions.Execute`, `AllIcons.Actions.Compile`, ... Browse them at
   https://intellij-icons.jetbrains.design and use the Java name shown there.
 - An svg or png file in the `.com.teleopti.wfm.developer.tools` folder in the repo, or a path relative to the
-  repo root. 16×16 fits menus and toolbars.
+  repo root. 16×16 fits menus and toolbars. Icon files are read when the config file is loaded: after
+  changing only an image, make any change to the config file (or reopen the project) to see it.
 - The original WFM icons bundled with the plugin (`SuperFlow.png`, `BatFlow-Menu.png`, ...), until v1.0.
 
 ### The original JSON format
 
 The original `.com.teleopti.wfm.developer.tools.json` with `TeleoptiMenu` and `NavigationToolBar` still works
-as before (cmd in a new window) until v1.0. Moving to YAML is a matter of renaming the keys; see the example
-above.
+as before (cmd in a new window) until v1.0, but gets no completion or checking in the editor. Moving to YAML
+is a matter of renaming the keys; see the example above.
 
 ## Ideas for later
 
