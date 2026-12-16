@@ -16,7 +16,15 @@ import java.util.List;
  */
 public final class ConfigSchemaProviderFactory implements JsonSchemaProviderFactory {
 
-    static final String SCHEMA_RESOURCE = "/schema/config.schema.json";
+    static final String SCHEMA_RESOURCE = "/schema/menu-config.schema.json";
+
+    /**
+     * Only the YAML config. The original JSON format gets no schema: it's removed at v1, and describing both
+     * formats in one schema made the editor suggest the old keys when a new-format file had a mistake.
+     */
+    static boolean appliesTo(String fileName) {
+        return ConfigLocator.FILE_NAMES.contains(fileName) && !fileName.endsWith(".json");
+    }
 
     @Override
     public @NotNull List<JsonSchemaFileProvider> getProviders(@NotNull Project project) {
@@ -26,7 +34,7 @@ public final class ConfigSchemaProviderFactory implements JsonSchemaProviderFact
     private static final class Provider implements JsonSchemaFileProvider {
         @Override
         public boolean isAvailable(@NotNull VirtualFile file) {
-            return ConfigLocator.FILE_NAMES.contains(file.getName());
+            return appliesTo(file.getName());
         }
 
         @Override

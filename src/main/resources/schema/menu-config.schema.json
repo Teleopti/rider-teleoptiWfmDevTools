@@ -2,10 +2,8 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Teleopti Wfm Developer Tools config",
   "description": "Menu and toolbar buttons for this repo, shown by the Teleopti Wfm Developer Tools plugin.",
-  "oneOf": [
-    { "$ref": "#/definitions/config" },
-    { "$ref": "#/definitions/legacyConfig" }
-  ],
+  "$comment": "Only the YAML config (menu/toolbar). The original JSON format has no schema.",
+  "$ref": "#/definitions/config",
   "definitions": {
     "config": {
       "type": "object",
@@ -77,30 +75,6 @@
     "keepOpen": {
       "type": "boolean",
       "description": "Keep the console window/terminal open after the command finished. Default: true."
-    },
-    "legacyConfig": {
-      "type": "object",
-      "description": "The original format. Still works; the lowercase format (menu/toolbar) is preferred.",
-      "anyOf": [
-        { "required": ["TeleoptiMenu"] },
-        { "required": ["NavigationToolBar"] }
-      ],
-      "properties": {
-        "TeleoptiMenu": { "type": "array", "items": { "$ref": "#/definitions/legacyAction" } },
-        "NavigationToolBar": { "type": "array", "items": { "$ref": "#/definitions/legacyAction" } }
-      }
-    },
-    "legacyAction": {
-      "type": "object",
-      "properties": {
-        "Id": { "type": "string" },
-        "Icon": { "type": "string" },
-        "Text": { "type": "string" },
-        "Description": { "type": "string" },
-        "Directory": { "type": "string" },
-        "Run": { "type": "array", "items": { "type": "string" } },
-        "Script": { "type": "array", "items": { "type": "string" } }
-      }
     }
   }
 }
